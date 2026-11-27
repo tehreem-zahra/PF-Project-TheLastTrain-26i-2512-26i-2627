@@ -33,9 +33,20 @@ bool installFuseControlPanel(char inventory[MAX_INVENTORY_CAPACITY], int& invent
  }
 
 bool verifyCabinetCode(const char* enteredCode, const bool objectives[NUM_OBJECTIVES]){
+//to check if valid code has been entered
+  if(enteredCode==nullptr){
+    return false;
+  }
+  //to check if the player has actualy found 3 code digits to enter
+  if(!objectives[OBJ_CLUE_4] || !objectives[OBJ_CLUE_2] || !objectives[OBJ_CLUE_7]){
+    return false;
+  }
+  //to check the entered code matches the "427"
+  if (enteredCode[0]=='4' && enteredCode[1]=='2' && enteredCode[2]=='7' && enteredCode[3]=='\0'){
+        return true;
+    }
 
-
-    
+    return false; 
 }
 
 
