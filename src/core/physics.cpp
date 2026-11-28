@@ -75,7 +75,7 @@ bool isDirectlyConnected(int fromF, int fromR, int toF, int toR, const char hori
       return 1;
    }
    //check lifts
-   if(((fromR==2 || toR==2) && (fromR==3 || toR==3)) && ((fromF==1 && toF==2) || (fromF==2 && toF==1)))
+   if(((fromR==2 || toR==3) && (fromR==3 || toR==2)) && ((fromF==1 && toF==2) || (fromF==2 && toF==1)))
    {
       outConnType=CONN_LIFT1;
       return 1;
@@ -89,6 +89,7 @@ bool isDirectlyConnected(int fromF, int fromR, int toF, int toR, const char hori
 }
 bool canTraverse(int targetFloor, int targetRoom, char connType, const char inventory[MAX_INVENTORY_CAPACITY], int inventoryCount, int emergencyTripsLeft, bool lift2Operational)
 {
+  //target floor and room had no use here
   if(connType==CONN_SOLID_WALL)
       return 0;
   if(connType==CONN_LOCKED_DOOR)
