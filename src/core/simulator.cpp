@@ -285,3 +285,140 @@ objectives[OBJ_LIFT_PASS]=true;
     cout<<"Collected "<<itemSymbol<<endl;
 return true;
  }
+
+//function 3 
+// func3 handleUseCommand
+bool handleUseCommand(char itemSymbol, int currentFloor, int currentRoom,
+                      int& energy, int& time, int& score,
+                      char inventory[MAX_INVENTORY_CAPACITY], int& inventoryCount,
+                      bool objectives[NUM_OBJECTIVES])
+{
+//checks if the floor number actually exists in the building
+if(currentFloor<1 || currentFloor>NUM_FLOORS)
+{
+        cout<<"Invalid floor number. Please enter a valid floor number"<<endl;
+        return false;
+    }
+//checks if the room number exists on that floor
+if(currentRoom<1 || currentRoom>ROOMS_PER_FLOOR)
+    {
+    cout<<"Invalid room numberPlease enter a valid room number"<<endl;
+        return false;
+    }
+//checks if the player actually has the item in their inventory(bag)
+if(!hasItem(inventory,inventoryCount,itemSymbol))
+{
+    cout<<"The item you are looking for is not in you bag"<<endl;
+        return false;
+    }
+//checks if player has sufficient energy
+if(energy+COST_ITEM_USE_ENERGY<0)
+{
+cout<<"You don't have enough energy to use that item"<<endl;
+        return false;
+    }
+//checks if player has sufficient time
+if(time+COST_ITEM_USE_TIME<0)
+{
+  cout<<"You don't have time to use that item"<<endl;
+        return false;
+}
+//states the items that are allowed to use and applies their effects
+if(itemSymbol==ENT_MEDICAL_KIT)
+{
+//checks if player is in Floor 4 room 1 where the injured passenger is located
+if(currentFloor!=4 || currentRoom!=1)
+{
+    cout<<"No injured passenger in this room"<<endl;
+            return false;
+    }
+//checks if the passenger has already been rescued
+if(objectives[OBJ_PASSENGER_RESCUED])
+{
+    cout<<"The passenger has already been rescued"<<endl;
+            return false;
+         }
+//subtracts energy and time, removes medical kit, updates objective, and adds up the score
+applyResourceDelta(energy, time, COST_ITEM_USE_ENERGY, COST_ITEM_USE_TIME);
+removeItem(inventory, inventoryCount, ENT_MEDICAL_KIT);
+objectives[OBJ_PASSENGER_RESCUED] = true;
+applyScoreDelta(score, SCORE_RESCUE_PASSENGER);
+cout<<"Used Medical Kit and the passenger has been rescued"<<endl;
+        return true;
+    }
+else if(itemSymbol==ENT_CAT_CARRIER)
+    {
+//checks if player is in Floor 3 room 3 where the stranded cat is located
+if(currentFloor!=3 || currentRoom!=3)
+{
+    cout<<"There is no cat to secure in this room"<<endl;
+        return false;
+        }
+//checks if the cat has already been secured
+    if(objectives[OBJ_CAT_SECURED])
+ {
+    cout<<"The cat has already been secured"<<endl;
+            return false;
+        }
+//subtracts energy and time, removes cat carrier, updates objective, and adds up the score
+applyResourceDelta(energy, time, COST_ITEM_USE_ENERGY, COST_ITEM_USE_TIME);
+removeItem(inventory, inventoryCount, ENT_CAT_CARRIER);
+objectives[OBJ_CAT_SECURED] = true;
+applyScoreDelta(score, SCORE_SECURE_CAT);
+cout<<"Used Cat Carrier and cat has been secured"<<endl;
+    return true;
+    }
+    else if(itemSymbol==ENT_FUSE)
+{
+//checks if player is in Floor 3 room 4 where the control panel is located
+if(currentFloor!=3 || currentRoom!=4)
+{
+    cout<<"There is no control panel in this room" << endl;
+    return false;
+}
+//installs the fuse in the control panel
+if(!installFuseControlPanel(inventory,inventoryCount,objectives,score))
+{
+ cout<<"Could not install the Fuse"<<endl;
+       return false;
+}
+//charges the use cost only after successful installation
+applyResourceDelta(energy, time,COST_ITEM_USE_ENERGY,COST_ITEM_USE_TIME);
+cout<<"Used Fuse Control panel powered"<<endl;
+  if(objectives[OBJ_LIFT_PASS])
+{
+    objectives[OBJ_LIFT2_ACTIVE]=true;
+    cout<<"Lift 2 activated"<<endl;
+ }
+return true;
+}
+//rejects any item that cannot be used directly here
+    cout<<"This item can't be used"<<endl;
+    return false;
+}
+
+
+//func4 installFuseControlPanel
+//installs the fuse into the Control Panel,removes it from inventory and updates the score
+bool installFuseControlPanel(char inventory[MAX_INVENTORY_CAPACITY],int& inventoryCount,bool objectives[NUM_OBJECTIVES],int& score)
+{
+//checks if the fuse has already been installed
+if(objectives[OBJ_FUSE_INSTALLED])
+{
+return false;
+}
+//checks if the player has the fuse in their inventory(bag)
+if(!hasItem(inventory, inventoryCount, ENT_FUSE))
+{
+return false;
+}
+//removes the fuse from inventory(bag),updates objectives,and updates score
+removeItem(inventory,inventoryCount,ENT_FUSE);
+objectives[OBJ_FUSE_INSTALLED]=true;
+applyScoreDelta(score,SCORE_INSTALL_FUSE);
+if(objectives[OBJ_LIFT_PASS])
+{
+ objectives[OBJ_LIFT2_ACTIVE] = true;
+ }
+    return true;
+}
