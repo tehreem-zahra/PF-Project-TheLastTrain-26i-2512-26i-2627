@@ -134,3 +134,154 @@ void runSimulation(int& playerFloor, int& playerRoom, int& energy, int& time, in
     objectives,objectives[OBJ_MISSION_WON]);
 }
 // Modular simulation loop using primitive variables
+
+bool handleInspectCommand(int currentFloor, int currentRoom,
+                          int& energy, int& time,
+                          const char roomEntities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM],
+                          int entityCount,
+                          bool objectives[NUM_OBJECTIVES], int& score){
+//checks if the player has enough time and energy to do a certain task
+if(energy+COST_INSPECT_ENERGY<0 || time+COST_INSPECT_TIME<0)
+{
+        return false;
+    }
+//subtracts the energy and time for inspecting 
+applyResourceDelta(energy,time,COST_INSPECT_ENERGY,COST_INSPECT_TIME);
+    //lists the entities 
+    for (int j=0; j<entityCount; j++) {
+    char entity = roomEntities[currentFloor][currentRoom][j];
+if (entity==ENT_CLUE_4 && !objectives[OBJ_CLUE_4])
+{
+    objectives[OBJ_CLUE_4]=true;
+    applyScoreDelta(score,SCORE_CLUE_FOUND); //adds 10 to score 
+}
+else if(entity==ENT_CLUE_2 && !objectives[OBJ_CLUE_2]) 
+{
+objectives[OBJ_CLUE_2]=true;
+    applyScoreDelta(score,SCORE_CLUE_FOUND);
+        } 
+     else if(entity==ENT_CLUE_7 && !objectives[OBJ_CLUE_7])
+        {
+        objectives[OBJ_CLUE_7]=true;
+         applyScoreDelta(score,SCORE_CLUE_FOUND); //adds 10 to score
+        }
+    }
+    return true;
+}
+
+//func2 handlecollectcommand 
+bool handleCollectCommand(char itemSymbol, int currentFloor, int currentRoom,
+                          int& energy, int& time, int& score,
+                          char roomEntities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM],
+                          int& entityCount,
+                          char inventory[MAX_INVENTORY_CAPACITY], int& inventoryCount,
+                          bool objectives[NUM_OBJECTIVES]){
+//checks if the floor number actually exists in the building 
+    if(currentFloor<1 || currentFloor>NUM_FLOORS)
+    {
+        cout<<"Invalid floor number.PLease enter a valid floor number"<<endl;
+        return false;
+    }
+//checks if the room number exists on that floor 
+if(currentRoom<1 || currentRoom>ROOMS_PER_FLOOR)
+{
+    cout<<"Invalid room number.PLease enter a valid room number"<<endl;
+        return false;
+ }
+int floorIndex=currentFloor-1;
+int roomIndex=currentRoom-1;
+//checks if player has sufficient energy
+    if(energy+COST_ITEM_PICKUP_ENERGY<0)
+ {
+     cout<<"You don't have enough energy to collect that item"<<endl;
+        return false;
+    }
+//checks if player has suffienct time
+    if (time+COST_ITEM_PICKUP_TIME<0)
+{
+        cout<<"You don't have time to collect that item"<<endl;
+        return false;
+    }
+
+//checks if the player's inventory(bag) has capacity to hold items
+    if(inventoryCount>=MAX_INVENTORY_CAPACITY)
+    {
+        cout<<"You need to remove an item inorder to collect this item"<<endl;
+        return false;
+  }
+  //states the items that are allowed to be collected
+bool canCollect=false;
+if(itemSymbol==ENT_MASTER_KEY || itemSymbol==ENT_ENERGY_PACK ||itemSymbol==ENT_EMERGENCY_TOOLKIT || itemSymbol==ENT_FUSE ||
+    itemSymbol==ENT_LIFT_PASS || itemSymbol==ENT_MEDICAL_KIT || itemSymbol==ENT_EMERGENCY_CARD || itemSymbol==ENT_CABINET_TRAIN_KEY ||
+    itemSymbol==ENT_CAT_CARRIER || itemSymbol==ENT_OBSERVATION_TOKEN)
+{
+    canCollect=true; 
+}
+if(!canCollect)
+{
+    cout<<"This item cannot be collected"<<endl;
+    return false;
+}
+//inorder to make sure that player doesnt cheat by grabbing the key without finding the clues"427"
+if(itemSymbol==ENT_CABINET_TRAIN_KEY && !objectives[OBJ_CABINET_UNLOCKED])
+{
+cout<<"The cabinet is locked.You need to unlock it first.\n";
+    return false;
+}
+int index=-1;
+for(int i=0; i<entityCount; i++)
+{
+    if(roomEntities[floorIndex][roomIndex][i]==itemSymbol)
+    {
+        index=i;
+        break;
+    }
+}
+if(index==-1)
+{
+    cout<<"The item you are looking for is not here"<<endl;
+    return false;
+}
+//subtracts energy and time for picking up an item
+applyResourceDelta(energy, time, COST_ITEM_PICKUP_ENERGY, COST_ITEM_PICKUP_TIME);
+//places the item into player's inventory(bag) and updates the number of items in the bag 
+inventory[inventoryCount]=itemSymbol;
+inventoryCount++;
+//removes the item from the room and slides remaining item to the left 
+for (int i=index; i<entityCount-1; i++)
+{
+roomEntities[floorIndex][roomIndex][i]=roomEntities[floorIndex][roomIndex][i+1];
+}
+roomEntities[floorIndex][roomIndex][entityCount-1]=ENT_NONE;
+entityCount--;
+//checks if the item player has collected falls in objective and if yes so adds up the score 
+if (itemSymbol == ENT_MASTER_KEY && !objectives[OBJ_MASTER_KEY])
+{
+objectives[OBJ_MASTER_KEY]=true;
+    applyScoreDelta(score,SCORE_KEY_COLLECT);
+}
+else if(itemSymbol==ENT_CABINET_TRAIN_KEY && !objectives[OBJ_TRAIN_KEY])
+{
+objectives[OBJ_TRAIN_KEY]=true;
+    applyScoreDelta(score,SCORE_TRAIN_KEY);
+}
+else if(itemSymbol==ENT_FUSE && !objectives[OBJ_FUSE_COLLECTED])
+{
+objectives[OBJ_FUSE_COLLECTED]=true;
+}
+else if(itemSymbol==ENT_LIFT_PASS && !objectives[OBJ_LIFT_PASS])
+{
+objectives[OBJ_LIFT_PASS]=true;
+    applyScoreDelta(score,SCORE_LIFT_PASS);
+    if(objectives[OBJ_FUSE_INSTALLED])
+     {
+        objectives[OBJ_LIFT2_ACTIVE]=true;
+        }
+    }
+    else if(itemSymbol==ENT_CAT_CARRIER && !objectives[OBJ_CAT_CARRIER])
+    {
+        objectives[OBJ_CAT_CARRIER]=true;
+    }
+    cout<<"Collected "<<itemSymbol<<endl;
+return true;
+ }
