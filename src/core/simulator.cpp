@@ -396,29 +396,50 @@ return true;
     cout<<"This item can't be used"<<endl;
     return false;
 }
+// unlocks the security cabinet in Floor 5, Room 1
+bool handleUnlockCabinetCommand(const char* code, int currentFloor, int currentRoom,
+                                bool objectives[NUM_OBJECTIVES], int& score,
+                                char roomEntities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM],
+                                int& entityCount)
+{
+    if(currentFloor!=5 || currentRoom!=1)
+ {
+ cout<<"There is no cabinet in this room"<<endl;
+        return false;
+    }
+    if(objectives[OBJ_CABINET_UNLOCKED])
+    {
+        cout<<"The cabinet is already unlocked"<<endl;
+        return false;
+    }
+    if(!objectives[OBJ_CLUE_4] || !objectives[OBJ_CLUE_2] || !objectives[OBJ_CLUE_7])
+    {
+        cout<<"You have not found all the clue digits yet" << endl;
+        return false;
+    }
+    if (!verifyCabinetCode(code))
+    {
+        cout << "Wrong code" << endl;
+        return false;
+    }
+    objectives[OBJ_CABINET_UNLOCKED] = true;
+    applyScoreDelta(score, SCORE_CABINET_UNLOCK);
+ //the Train Key is already placed in F5-R1 by building.txt; add it only if missing
+    bool trainKeyPresent = false;
+    for (int i=0; i<entityCount; i++)
+    {
+     if(roomEntities[4][0][i]==ENT_CABINET_TRAIN_KEY)
+        {
+            trainKeyPresent=true;
+            break;
+        }
+    }
+if(!trainKeyPresent && entityCount<MAX_ENTITIES_PER_ROOM)
+{
+        roomEntities[4][0][entityCount]=ENT_CABINET_TRAIN_KEY;
+        entityCount++;
+    }
 
-
-//func4 installFuseControlPanel
-//installs the fuse into the Control Panel,removes it from inventory and updates the score
-bool installFuseControlPanel(char inventory[MAX_INVENTORY_CAPACITY],int& inventoryCount,bool objectives[NUM_OBJECTIVES],int& score)
-{
-//checks if the fuse has already been installed
-if(objectives[OBJ_FUSE_INSTALLED])
-{
-return false;
-}
-//checks if the player has the fuse in their inventory(bag)
-if(!hasItem(inventory, inventoryCount, ENT_FUSE))
-{
-return false;
-}
-//removes the fuse from inventory(bag),updates objectives,and updates score
-removeItem(inventory,inventoryCount,ENT_FUSE);
-objectives[OBJ_FUSE_INSTALLED]=true;
-applyScoreDelta(score,SCORE_INSTALL_FUSE);
-if(objectives[OBJ_LIFT_PASS])
-{
- objectives[OBJ_LIFT2_ACTIVE] = true;
- }
+    cout<<"Cabinet unlockedYou can now collect the Train Key (^)"<<endl;
     return true;
 }

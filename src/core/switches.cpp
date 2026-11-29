@@ -28,33 +28,29 @@ bool unlockFloor3Door(const char inventory[MAX_INVENTORY_CAPACITY], int inventor
     return hasItem(inventory,inventoryCount,ENT_MASTER_KEY);
 }
 // Door lock mechanics, lifts, and cabinet verification without structures
-bool installFuseControlPanel(char inventory[MAX_INVENTORY_CAPACITY], int& inventoryCount,
-                             bool objectives[NUM_OBJECTIVES], int& score){ 
-  //to check if fuse is already installed
-  if(objectives[OBJ_FUSE_INSTALLED]==true) {
-     return false;
-  }
-  int checkFuse=-1;
-  for(int i=0; i<inventoryCount; i++){
-     if(inventory[i] == ENT_FUSE){
-        checkFuse=i;
-        break;
-     }
-  }
- if(checkFuse== -1){
-    return false;
+//installs the fuse into the Control Panel,removes it from inventory and updates the score
+bool installFuseControlPanel(char inventory[MAX_INVENTORY_CAPACITY],int& inventoryCount,bool objectives[NUM_OBJECTIVES],int& score)
+{
+//checks if the fuse has already been installed
+if(objectives[OBJ_FUSE_INSTALLED])
+{
+return false;
+}
+//checks if the player has the fuse in their inventory(bag)
+if(!hasItem(inventory, inventoryCount, ENT_FUSE))
+{
+return false;
+}
+//removes the fuse from inventory(bag),updates objectives,and updates score
+removeItem(inventory,inventoryCount,ENT_FUSE);
+objectives[OBJ_FUSE_INSTALLED]=true;
+applyScoreDelta(score,SCORE_INSTALL_FUSE);
+if(objectives[OBJ_LIFT_PASS])
+{
+ objectives[OBJ_LIFT2_ACTIVE] = true;
  }
- //removing the fuse from inventory and shifting the rest items to left 
- for(int i=checkFuse; i<inventoryCount -1; i++){
-    inventory[i]=inventory[i + 1];
- }
- inventoryCount--;
- //the fuse is successfuly installed and now update the score
- objectives[OBJ_FUSE_INSTALLED]=true;
- score+=SCORE_INSTALL_FUSE;    //SCORE_INSTALL_FUSE=20
     return true;
- }
-
+}
 bool verifyCabinetCode(const char* enteredCode, const bool objectives[NUM_OBJECTIVES]){
 //to check if valid code has been entered
   if(enteredCode==nullptr){
