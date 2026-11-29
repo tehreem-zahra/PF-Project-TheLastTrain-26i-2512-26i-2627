@@ -60,5 +60,5 @@ void printHeader(const char* title){
     cout<<"======================\n";
 }
 void clearScreen(){
-
+cout << "\033[2J\033[H";
 }
