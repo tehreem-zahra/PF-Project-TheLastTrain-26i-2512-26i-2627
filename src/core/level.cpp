@@ -38,7 +38,7 @@ const char* getEntityName(char entitySymbol)
        return "Cat Carrier";
    else if(entitySymbol==ENT_OBSERVATION_TOKEN)
        return "Observation Token";
-   else 
+   else
        return "Unidentified Object";
 }
 bool validateStartingRoom(int startFloor, int startRoom, const char horizontalConn[NUM_FLOORS][ROOMS_PER_FLOOR - 1])
@@ -55,7 +55,7 @@ bool loadInitialState(const char* filename, int& playerFloor, int& playerRoom, i
     //playerfloor,room and inventory were unused
     ifstream file(filename);
     if(file.is_open())
-    {  
+    {
        inventoryCount=0;
        emergencyTripsLeft=0;
        for(int i=0;i<NUM_OBJECTIVES;i++)
@@ -71,45 +71,47 @@ bool loadInitialState(const char* filename, int& playerFloor, int& playerRoom, i
                 file>>score;
            else if(stringEquals(label,"PASSENGER_RESCUED:"))
            {
-                file>>value;   
- objectives[OBJ_PASSENGER_RESCUED]=stringEquals(value,"YES");                                
-           }     
+                file>>value;
+                objectives[OBJ_PASSENGER_RESCUED]=stringEquals(value,"YES");
+           }
            else if(stringEquals(label,"CAT_RESCUED:"))
            {
-                file>>value;   
-                objectives[OBJ_CAT_SECURED]=stringEquals(value,"YES");                                
-           }  
+                file>>value;
+                objectives[OBJ_CAT_SECURED]=stringEquals(value,"YES");
+           }
            else if(stringEquals(label,"CABINET_UNLOCKED:"))
            {
-                file>>value;   
-                objectives[OBJ_CABINET_UNLOCKED]=stringEquals(value,"YES");                                
-           }  
+                file>>value;
+                objectives[OBJ_CABINET_UNLOCKED]=stringEquals(value,"YES");
+           }
            else if(stringEquals(label,"TRAIN_KEY_COLLECTED:"))
            {
-                file>>value;   
-               objectives[OBJ_TRAIN_KEY]=stringEquals(value,"YES");                                
-           }    
+                file>>value;
+                objectives[OBJ_TRAIN_KEY]=stringEquals(value,"YES");
+           }
            else if(stringEquals(label,"FUSE_INSTALLED:"))
            {
-                file>>value;   
-                objectives[OBJ_FUSE_INSTALLED]=stringEquals(value,"YES");                                
-           }  
+                file>>value;
+                objectives[OBJ_FUSE_INSTALLED]=stringEquals(value,"YES");
+           }
            else if(stringEquals(label,"LIFT_PASS_COLLECTED:"))
            {
-                file>>value;   
-                objectives[OBJ_LIFT_PASS]=stringEquals(value,"YES");                                
-           }  
+                file>>value;
+                objectives[OBJ_LIFT_PASS]=stringEquals(value,"YES");
+           }
            else if(stringEquals(label,"TRAIN_PREPARED:"))
            {
-                file>>value;   
-                objectives[OBJ_TRAIN_PREPARED]=stringEquals(value,"YES");                                
-           } 
+                file>>value;
+                objectives[OBJ_TRAIN_PREPARED]=stringEquals(value,"YES");
+           }
            else
-                file>>value; 
+                file>>value;
        }
        if(energy<0 || energy>MAX_ENERGY || time<0 || time>MAX_TIME)
+       {
             file.close();
             return 0;
+       }
        file.close();
        cout<<"Initial state loaded"<<endl;
        return 1;
@@ -139,22 +141,20 @@ bool loadBuildingMap(const char* filename, char horizontalConn[NUM_FLOORS][ROOMS
       string line;
       while(getline(file,line))
       {
-         if(line.size()>=2 && line[0]=='F' && (line[1]>='1'
-              && line[1]<='5'))
+         size_t firstRoomPos=line.find('F');
+         if(firstRoomPos!=string::npos && firstRoomPos+1<line.length() && line[firstRoomPos+1]>='1' && line[firstRoomPos+1]<='5')
          {
-            int f=line[1]-'0';
+            int f=line[firstRoomPos+1]-'0';
             int floor=f-1;
             string nline;//n is next for next line
             getline(file,nline);
             for(int j=0;j<ROOMS_PER_FLOOR;j++)
             {
                 int space=j*12;
-                for(int gap=space;gap<space+12 && gap<(int)line.size();
-                       gap++)
+                for(int gap=space;gap<space+12 && gap<(int)line.size();gap++)
                 {
                      char c=line[gap];
-                     if(c!=' ' && c!='|' && c!='F' && c!='R' && c!='-' 
-                           && !(c>='0' && c<='9'))
+                     if(c!=' ' && c!='|' && c!='F' && c!='R' && c!='-' && !(c>='0' && c<='9'))
                      {
                          int slotR=entityCounts[floor][j];
                          if(slotR<MAX_ENTITIES_PER_ROOM)
@@ -164,8 +164,7 @@ bool loadBuildingMap(const char* filename, char horizontalConn[NUM_FLOORS][ROOMS
                          }
                      }
                 }
-                for(int gap=space;gap<space+12 && gap<(int)nline.size();
-                        gap++)
+                for(int gap=space;gap<space+12 && gap<(int)nline.size();gap++)
                 {
                      char c=nline[gap];
                      if(c!=' ' && c!='|' && !(c>='0' && c<='9'))
@@ -178,14 +177,23 @@ bool loadBuildingMap(const char* filename, char horizontalConn[NUM_FLOORS][ROOMS
                          }
                      }
                 }
-                int gapConn=space+11;
-                if(j<ROOMS_PER_FLOOR-1 && gapConn<(int)line.size())
+                if(j<ROOMS_PER_FLOOR-1)
                 {
-                    char connection=line[gapConn];
-                    if(connection=='W' || connection=='D'
-                           || connection=='#' || connection=='L')
+                    string room1="F"+to_string(f)+"-R"+to_string(j+1);
+                    string room2="F"+to_string(f)+"-R"+to_string(j+2);
+                    int pos1=line.find(room1);
+                    int pos2=line.find(room2);
+                    if(pos1!=-1 && pos2!=-1)
                     {
-                        horizontalConn[floor][j]=connection;
+                        for(int p=pos1+room1.length();p<pos2;p++)
+                        {
+                            char c=line[p];
+                            if(c=='W' || c=='D' || c=='#' || (c=='L' && (p+1>=(int)line.length() || line[p+1]<'0' || line[p+1]>'9')))
+                            {
+                                horizontalConn[floor][j]=c;
+                                break;
+                            }
+                        }
                     }
                 }
             }
