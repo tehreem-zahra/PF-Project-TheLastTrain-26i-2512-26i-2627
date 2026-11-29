@@ -44,7 +44,7 @@ void renderAsciiBuilding(int playerFloor, int playerRoom)
       cout<<"Floor  "<<i<<endl;
       for(int j=0;j<ROOMS_PER_FLOOR;j++)
       {
-         if(i==playerFloor && j==playerRoom)
+         if(i==playerFloor-1 && j==playerRoom-1)
              cout<<"Room  "<<j<<"  [PLAYER LOCATION]"<<endl;
          else
              cout<<"Room  "<<j<<endl;
