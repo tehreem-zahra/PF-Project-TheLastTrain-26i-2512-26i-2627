@@ -1,5 +1,6 @@
 #include <iostream>
 #include <fstream>
+#include <string>
 #include "level.h"
 #include "util.h"
 using namespace std;
@@ -118,5 +119,82 @@ bool loadInitialState(const char* filename, int& playerFloor, int& playerRoom, i
        cout<<"File not found"<<endl;
        return 0;
     }
+}
+bool loadBuildingMap(const char* filename, char horizontalConn[NUM_FLOORS][ROOMS_PER_FLOOR - 1], char roomEntities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM], int entityCounts[NUM_FLOORS][ROOMS_PER_FLOOR])
+{
+   ifstream file("filename");
+   if(file.is_open())
+   {
+      for(int i=0;i<NUM_FLOORS;i++)
+      {
+         for(int j=0;j<ROOMS_PER_FLOOR;j++)
+         {
+            entityCounts[i][j]=0;
+         }
+         for(int k=0;k<ROOMS_PER_FLOOR-1;k++)
+         {
+            horizontalConn[i][k]='#';
+         }
+      }
+      string line;
+      while(getline(file,line))
+      {
+         if(line.size()>=2 && line[0]=='F' && (line[1]>='1'
+              && line[1]<=5))
+         {
+            int f=line[1]-'0';
+            int floor=f-1;
+            string nline;//n is next for next line
+            getline(file,nline)
+            for(int j=0;j<ROOMS_PER_FLOOR;j++)
+            {
+                int space=j*12;
+                for(int gap=space;gap<space+12 && gap<(int)line.size();
+                       gap++)
+                {
+                     char c=line[gap];
+                     if(c!=' ' && c!='|' && c!='F' && c!='R' && c!='-' 
+                           && !(c>='0' && c<='9'))
+                     {
+                         int slotR=entityCounts[i][j];
+                         if(slotR<MAX_ENTITIES_PER_ROOM)
+                         {
+                             roomEntites[i][j][slotR]=c;
+                             entityCounts[i][j]++;
+                         }
+                     }
+                }
+                for(int gap=space;gap<space+12 && gap<(int)nline.size();
+                        gap++)
+                {
+                     char c=nline[gap];
+                     if(c!=' ' && c!='|' && !(c>='0' && c<='9'))
+                     {
+                         int slotR=entityCounts[i][j];
+                         if(slotR<MAX_ENTITIES_PER_ROOM)
+                         {
+                             roomEntites[i][j][slotR]=c;
+                             entityCounts[i][j]++;
+                         }
+                     }
+                }
+                int gapConn=space+11;
+                if(j<ROOMS_PER_FLOOR-1 && gapConn<(int)line.size())
+                {
+                    char connection=line[gapConn];
+                    if(connection=='W' || connection=='D'
+                           || connection=='#' || connection=='L')
+                    {
+                        horizontalConn[i][j]=connection;
+                    }
+                }
+            }
+         }
+      }
+      file.close();
+      return 1;
+   }
+   else
+      return 0;
 }
 // Modular implementation using primitive arrays for map parsing and verification
