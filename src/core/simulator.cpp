@@ -443,3 +443,15 @@ if(!trainKeyPresent && entityCount<MAX_ENTITIES_PER_ROOM)
     cout<<"Cabinet unlockedYou can now collect the Train Key (^)"<<endl;
     return true;
 }
+// Returns true if the game is over: mission won, mission failed, or energy/time depleted.
+bool checkEndConditions(int energy, int time, const bool objectives[NUM_OBJECTIVES]) {
+    if (objectives[OBJ_MISSION_WON] || objectives[OBJ_MISSION_FAILED]) {
+        return true;
+    }
+
+    if (energy <= 0 || time <= 0) {
+        return true;
+    }
+
+    return false;
+}
