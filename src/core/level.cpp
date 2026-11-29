@@ -53,7 +53,7 @@ bool validateStartingRoom(int startFloor, int startRoom, const char horizontalCo
 bool loadInitialState(const char* filename, int& playerFloor, int& playerRoom, int& energy, int& time, int& score, char inventory[MAX_INVENTORY_CAPACITY], int& inventoryCount, bool objectives[NUM_OBJECTIVES], int& emergencyTripsLeft)
 {
     //playerfloor,room and inventory were unused
-    ifstream file("filename");
+    ifstream file(filename);
     if(file.is_open())
     {  
        inventoryCount=0;
@@ -122,7 +122,7 @@ bool loadInitialState(const char* filename, int& playerFloor, int& playerRoom, i
 }
 bool loadBuildingMap(const char* filename, char horizontalConn[NUM_FLOORS][ROOMS_PER_FLOOR - 1], char roomEntities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM], int entityCounts[NUM_FLOORS][ROOMS_PER_FLOOR])
 {
-   ifstream file("filename");
+   ifstream file(filename);
    if(file.is_open())
    {
       for(int i=0;i<NUM_FLOORS;i++)
@@ -140,12 +140,12 @@ bool loadBuildingMap(const char* filename, char horizontalConn[NUM_FLOORS][ROOMS
       while(getline(file,line))
       {
          if(line.size()>=2 && line[0]=='F' && (line[1]>='1'
-              && line[1]<=5))
+              && line[1]<='5'))
          {
             int f=line[1]-'0';
             int floor=f-1;
             string nline;//n is next for next line
-            getline(file,nline)
+            getline(file,nline);
             for(int j=0;j<ROOMS_PER_FLOOR;j++)
             {
                 int space=j*12;
@@ -156,11 +156,11 @@ bool loadBuildingMap(const char* filename, char horizontalConn[NUM_FLOORS][ROOMS
                      if(c!=' ' && c!='|' && c!='F' && c!='R' && c!='-' 
                            && !(c>='0' && c<='9'))
                      {
-                         int slotR=entityCounts[i][j];
+                         int slotR=entityCounts[floor][j];
                          if(slotR<MAX_ENTITIES_PER_ROOM)
                          {
-                             roomEntites[i][j][slotR]=c;
-                             entityCounts[i][j]++;
+                             roomEntities[floor][j][slotR]=c;
+                             entityCounts[floor][j]++;
                          }
                      }
                 }
@@ -170,11 +170,11 @@ bool loadBuildingMap(const char* filename, char horizontalConn[NUM_FLOORS][ROOMS
                      char c=nline[gap];
                      if(c!=' ' && c!='|' && !(c>='0' && c<='9'))
                      {
-                         int slotR=entityCounts[i][j];
+                         int slotR=entityCounts[floor][j];
                          if(slotR<MAX_ENTITIES_PER_ROOM)
                          {
-                             roomEntites[i][j][slotR]=c;
-                             entityCounts[i][j]++;
+                             roomEntities[floor][j][slotR]=c;
+                             entityCounts[floor][j]++;
                          }
                      }
                 }
@@ -185,7 +185,7 @@ bool loadBuildingMap(const char* filename, char horizontalConn[NUM_FLOORS][ROOMS
                     if(connection=='W' || connection=='D'
                            || connection=='#' || connection=='L')
                     {
-                        horizontalConn[i][j]=connection;
+                        horizontalConn[floor][j]=connection;
                     }
                 }
             }
